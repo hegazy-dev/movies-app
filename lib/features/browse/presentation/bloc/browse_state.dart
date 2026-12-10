@@ -3,24 +3,10 @@ import 'package:movies/features/home/data/models/movie_model.dart';
 
 class BrowseState {
   final UiState<List<MovieModel>> moviesState;
-  final Set<String> genres;
   final String selectedGenre;
 
   const BrowseState({
     this.moviesState = const UiState.initial(),
-    this.genres = const {},
-    this.selectedGenre = '',
+    this.selectedGenre = 'Action',
   });
-
-  BrowseState copyWith({
-    UiState<List<MovieModel>>? moviesState,
-    Set<String>? genres,
-    String? selectedGenre,
-  }) {
-    return BrowseState(
-      moviesState: moviesState ?? this.moviesState,
-      genres: genres ?? this.genres,
-      selectedGenre: selectedGenre ?? this.selectedGenre,
-    );
-  }
 }

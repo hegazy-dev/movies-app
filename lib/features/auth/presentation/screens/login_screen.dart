@@ -25,9 +25,7 @@ class LoginScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => LoginCubit(
-        authRepository: AuthRepository(authDataSource: AuthDataSource()),
-      ),
+      create: (_) => LoginCubit(AuthRepository(AuthDataSource())),
       child: const LoginView(),
     );
   }
@@ -66,7 +64,11 @@ class _LoginViewState extends State<LoginView> {
     return BlocListener<LoginCubit, LoginState>(
       listener: (context, state) {
         if (state is LoginSuccess) {
-          Navigator.pushReplacementNamed(context, HomeScreen.routeName);
+          Navigator.pushNamedAndRemoveUntil(
+            context,
+            HomeScreen.routeName,
+            (_) => false,
+          );
         }
 
         if (state is LoginError) {
@@ -82,7 +84,7 @@ class _LoginViewState extends State<LoginView> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Column(
                 children: [
-                  SizedBox(height: screenHeight * .072),
+                  SizedBox(height: screenHeight * .05),
 
                   Image.asset(
                     AppAssets.logoImage,
@@ -91,11 +93,12 @@ class _LoginViewState extends State<LoginView> {
                     fit: BoxFit.contain,
                   ),
 
-                  SizedBox(height: screenHeight * .074),
+                  SizedBox(height: screenHeight * .06),
 
                   DefaultTextFormField(
                     controller: _emailController,
                     hintText: "Email",
+                    keyboardType: TextInputType.emailAddress,
                     prefixIconImageName: "email_icon",
                   ),
 
@@ -117,7 +120,7 @@ class _LoginViewState extends State<LoginView> {
                           ForgetPasswordScreen.routeName,
                         );
                       },
-                      child: const Text("Forget Password?"),
+                      child: const Text("Forgot Password?"),
                     ),
                   ),
 
@@ -161,7 +164,9 @@ class _LoginViewState extends State<LoginView> {
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Text(
                           'OR',
-                          style: AppTextStyles.textTheme.titleMedium,
+                          style: AppTextStyles.textTheme.titleSmall?.copyWith(
+                            color: AppColors.primary,
+                          ),
                         ),
                       ),
                       Expanded(
@@ -191,10 +196,8 @@ class _LoginViewState extends State<LoginView> {
                   ),
                   SizedBox(height: screenHeight * .03),
 
-                  LanguageSelector(
-                    firstLanguage: "🇺🇸",
-                    secondLanguage: "🇪🇬",
-                  ),
+                  const LanguageSelector(),
+                  const SizedBox(height: 16),
                 ],
               ),
             ),

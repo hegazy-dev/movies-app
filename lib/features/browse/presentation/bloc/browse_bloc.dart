@@ -1,11 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movies/core/state/ui_state.dart';
-import 'package:movies/features/home/data/repositories/home_repository.dart';
 import 'package:movies/features/browse/presentation/bloc/browse_event.dart';
 import 'package:movies/features/browse/presentation/bloc/browse_state.dart';
+import 'package:movies/features/home/data/repositories/home_repository.dart';
 
 class BrowseBloc extends Bloc<BrowseEvent, BrowseState> {
   final HomeRepository _repository;
+  int _request = 0;
 
   BrowseBloc({HomeRepository? repository})
     : _repository = repository ?? HomeRepository(),
@@ -17,33 +18,33 @@ class BrowseBloc extends Bloc<BrowseEvent, BrowseState> {
     GetBrowseMoviesEvent event,
     Emitter<BrowseState> emit,
   ) async {
-    emit(state.copyWith(moviesState: const UiState.loading()));
+    final request = ++_request;
+    emit(
+      BrowseState(
+        moviesState: const UiState.loading(),
+        selectedGenre: event.genre,
+      ),
+    );
 
     try {
-      final movies = await _repository.getMovies();
-
-      if (movies.isEmpty) {
-        emit(
-          state.copyWith(moviesState: const UiState.empty(), genres: const {}),
-        );
-        return;
-      }
-
-      final Set<String> genres = {};
-
-      for (final movie in movies) {
-        genres.addAll(movie.genres);
-      }
-
+      final movies = await _repository.getMovies(genre: event.genre);
+      if (request != _request || emit.isDone) return;
       emit(
-        state.copyWith(
-          moviesState: UiState.success(movies),
-          genres: genres,
-          selectedGenre: genres.isNotEmpty ? genres.first : '',
+        BrowseState(
+          moviesState: movies.isEmpty
+              ? const UiState.empty()
+              : UiState.success(movies),
+          selectedGenre: event.genre,
         ),
       );
-    } catch (e) {
-      emit(state.copyWith(moviesState: UiState.error(e.toString())));
+    } catch (_) {
+      if (request != _request || emit.isDone) return;
+      emit(
+        BrowseState(
+          moviesState: const UiState.error('Could not load movies.'),
+          selectedGenre: event.genre,
+        ),
+      );
     }
   }
 }

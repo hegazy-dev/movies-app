@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:movies/core/constants/app_assets.dart';
+import 'package:movies/features/home/presentation/screens/home_screen.dart';
+import 'package:movies/features/profile/data/repositories/profile_repository.dart';
 
 import 'package:movies/features/auth/data/data_sources/auth_data_source.dart';
 import 'package:movies/features/auth/data/repositories/auth_repository.dart';
 import 'package:movies/features/auth/presentation/cubit/register_cubit.dart';
-import 'package:movies/features/auth/presentation/screens/login_screen.dart';
 import 'package:movies/features/auth/presentation/widgets/avatar_selector.dart';
 import 'package:movies/features/auth/presentation/widgets/language_selector.dart';
 
@@ -19,9 +21,7 @@ class RegisterScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => RegisterCubit(
-        authRepository: AuthRepository(authDataSource: AuthDataSource()),
-      ),
+      create: (_) => RegisterCubit(AuthRepository(AuthDataSource())),
       child: const RegisterView(),
     );
   }
@@ -36,6 +36,7 @@ class RegisterView extends StatefulWidget {
 
 class _RegisterViewState extends State<RegisterView> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  int _avatarIndex = AppAssets.defaultAvatarIndex;
 
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
@@ -63,6 +64,11 @@ class _RegisterViewState extends State<RegisterView> {
     context.read<RegisterCubit>().register(
       email: _emailController.text.trim(),
       password: _passwordController.text,
+      profile: UserProfile(
+        name: _nameController.text.trim(),
+        phone: _phoneController.text.trim(),
+        avatarIndex: _avatarIndex,
+      ),
     );
   }
 
@@ -73,9 +79,20 @@ class _RegisterViewState extends State<RegisterView> {
     return BlocListener<RegisterCubit, RegisterState>(
       listener: (context, state) {
         if (state is RegisterSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Account created successfully")),
+          Navigator.pushNamedAndRemoveUntil(
+            context,
+            HomeScreen.routeName,
+            (_) => false,
           );
+          if (!state.profileSaved) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'Account created. You can finish your profile from Edit Profile.',
+                ),
+              ),
+            );
+          }
         }
 
         if (state is RegisterError) {
@@ -104,9 +121,9 @@ class _RegisterViewState extends State<RegisterView> {
               key: _formKey,
               child: Column(
                 children: [
-                  const AvatarSelector(),
+                  AvatarSelector(onChanged: (index) => _avatarIndex = index),
 
-                  SizedBox(height: screenHeight * .024),
+                  SizedBox(height: screenHeight * .016),
 
                   DefaultTextFormField(
                     hintText: "Name",
@@ -120,10 +137,11 @@ class _RegisterViewState extends State<RegisterView> {
                     },
                   ),
 
-                  SizedBox(height: screenHeight * .024),
+                  SizedBox(height: screenHeight * .016),
 
                   DefaultTextFormField(
                     hintText: "Email",
+                    keyboardType: TextInputType.emailAddress,
                     prefixIconImageName: "email_icon",
                     controller: _emailController,
                     validator: (value) {
@@ -139,7 +157,7 @@ class _RegisterViewState extends State<RegisterView> {
                     },
                   ),
 
-                  SizedBox(height: screenHeight * .024),
+                  SizedBox(height: screenHeight * .016),
 
                   DefaultTextFormField(
                     hintText: "Password",
@@ -159,7 +177,7 @@ class _RegisterViewState extends State<RegisterView> {
                     },
                   ),
 
-                  SizedBox(height: screenHeight * .024),
+                  SizedBox(height: screenHeight * .016),
 
                   DefaultTextFormField(
                     hintText: "Confirm Password",
@@ -179,11 +197,12 @@ class _RegisterViewState extends State<RegisterView> {
                     },
                   ),
 
-                  SizedBox(height: screenHeight * .024),
+                  SizedBox(height: screenHeight * .016),
 
                   DefaultTextFormField(
                     hintText: "Phone Number",
-                    prefixIconImageName: "phone_icon",
+                    prefixIconImageName: "phone",
+                    keyboardType: TextInputType.phone,
                     controller: _phoneController,
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
@@ -193,7 +212,7 @@ class _RegisterViewState extends State<RegisterView> {
                     },
                   ),
 
-                  SizedBox(height: screenHeight * .024),
+                  SizedBox(height: screenHeight * .016),
 
                   BlocBuilder<RegisterCubit, RegisterState>(
                     builder: (context, state) {
@@ -203,7 +222,7 @@ class _RegisterViewState extends State<RegisterView> {
                         label: isLoading
                             ? "Creating Account..."
                             : "Create Account",
-                        onPressed: isLoading ? () {} : _createAccount,
+                        onPressed: isLoading ? null : _createAccount,
                       );
                     },
                   ),
@@ -214,20 +233,15 @@ class _RegisterViewState extends State<RegisterView> {
                       const Text("Already Have Account ?"),
                       TextButton(
                         onPressed: () {
-                          Navigator.pushReplacementNamed(
-                            context,
-                            LoginScreen.routeName,
-                          );
+                          Navigator.pop(context);
                         },
                         child: const Text("Login"),
                       ),
                     ],
                   ),
 
-                  const LanguageSelector(
-                    firstLanguage: "🇺🇸",
-                    secondLanguage: "🇪🇬",
-                  ),
+                  const LanguageSelector(),
+                  const SizedBox(height: 16),
                 ],
               ),
             ),

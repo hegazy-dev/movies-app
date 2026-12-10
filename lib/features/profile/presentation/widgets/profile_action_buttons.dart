@@ -3,7 +3,7 @@ import 'package:movies/core/theme/app_colors.dart';
 
 class ProfileActionButtons extends StatelessWidget {
   final VoidCallback onEditProfile;
-  final VoidCallback onExit;
+  final VoidCallback? onExit;
 
   const ProfileActionButtons({
     super.key,
@@ -18,12 +18,13 @@ class ProfileActionButtons extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
+            flex: 2,
             child: ElevatedButton(
               onPressed: onEditProfile,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: AppColors.background,
-                fixedSize: Size(0, MediaQuery.sizeOf(context).height * 0.06),
+                minimumSize: const Size(0, 48),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(15),
                 ),
@@ -34,14 +35,14 @@ class ProfileActionButtons extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 10),
           Expanded(
             child: ElevatedButton(
               onPressed: onExit,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.red,
                 foregroundColor: AppColors.white,
-                fixedSize: Size(0, MediaQuery.sizeOf(context).height * 0.06),
+                minimumSize: const Size(0, 48),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(15),
                 ),

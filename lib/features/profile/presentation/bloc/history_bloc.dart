@@ -12,8 +12,6 @@ class HistoryBloc extends Bloc<HistoryEvent, HistoryState> {
       super(const HistoryState()) {
     on<GetHistoryEvent>(_getHistory);
     on<AddToHistoryEvent>(_addToHistory);
-    on<RemoveFromHistoryEvent>(_removeFromHistory);
-    on<ClearHistoryEvent>(_clearHistory);
   }
 
   Future<void> _getHistory(
@@ -42,37 +40,6 @@ class HistoryBloc extends Bloc<HistoryEvent, HistoryState> {
   ) async {
     try {
       await _repository.addToHistory(userId: event.userId, movie: event.movie);
-
-      add(GetHistoryEvent(userId: event.userId));
-    } catch (e) {
-      emit(state.copyWith(moviesState: UiState.error(e.toString())));
-    }
-  }
-
-  Future<void> _removeFromHistory(
-    RemoveFromHistoryEvent event,
-    Emitter<HistoryState> emit,
-  ) async {
-    try {
-      await _repository.removeFromHistory(
-        userId: event.userId,
-        movieId: event.movieId,
-      );
-
-      add(GetHistoryEvent(userId: event.userId));
-    } catch (e) {
-      emit(state.copyWith(moviesState: UiState.error(e.toString())));
-    }
-  }
-
-  Future<void> _clearHistory(
-    ClearHistoryEvent event,
-    Emitter<HistoryState> emit,
-  ) async {
-    try {
-      await _repository.clearHistory(userId: event.userId);
-
-      emit(state.copyWith(moviesState: const UiState.empty()));
     } catch (e) {
       emit(state.copyWith(moviesState: UiState.error(e.toString())));
     }

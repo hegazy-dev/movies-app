@@ -14,16 +14,3 @@ class AddToHistoryEvent extends HistoryEvent {
 
   AddToHistoryEvent({required this.userId, required this.movie});
 }
-
-class RemoveFromHistoryEvent extends HistoryEvent {
-  final String userId;
-  final int movieId;
-
-  RemoveFromHistoryEvent({required this.userId, required this.movieId});
-}
-
-class ClearHistoryEvent extends HistoryEvent {
-  final String userId;
-
-  ClearHistoryEvent({required this.userId});
-}

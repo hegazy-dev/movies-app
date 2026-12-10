@@ -5,7 +5,7 @@ import 'package:movies/shared/widgets/default_text_form_field.dart';
 class UpdateProfileFields extends StatelessWidget {
   final TextEditingController nameController;
   final TextEditingController phoneController;
-  final VoidCallback onResetPassword;
+  final VoidCallback? onResetPassword;
 
   const UpdateProfileFields({
     super.key,
@@ -21,13 +21,17 @@ class UpdateProfileFields extends StatelessWidget {
       child: Column(
         children: [
           DefaultTextFormField(
-            hintText: 'John Safwat',
+            hintText: 'Name',
+            validator: (value) => value == null || value.trim().isEmpty
+                ? 'Enter your name'
+                : null,
             controller: nameController,
             prefixIconImageName: 'user',
           ),
           const SizedBox(height: 16),
           DefaultTextFormField(
-            hintText: '01200000000',
+            hintText: 'Phone Number',
+            keyboardType: TextInputType.phone,
             controller: phoneController,
             prefixIconImageName: 'phone',
           ),

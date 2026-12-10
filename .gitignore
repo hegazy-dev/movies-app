@@ -39,6 +39,14 @@ app.*.symbols
 # Obfuscation related
 app.*.map.json
 
+# Local configuration
+.env
+.env.*
+!.env.example
+/android/.kotlin/
+/android/build/
+/ios/Runner/GoogleService-Info.plist
+
 # Android Studio will place build artifacts here
 /android/app/debug
 /android/app/profile

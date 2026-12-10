@@ -1,21 +1,30 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:movies/core/constants/app_assets.dart';
+import 'package:movies/features/auth/presentation/screens/forget_password_screen.dart';
+import 'package:movies/features/profile/data/repositories/profile_repository.dart';
 import 'package:movies/features/profile/presentation/widgets/avatar_picker.dart';
 import 'package:movies/features/profile/presentation/widgets/update_profile_form.dart';
 import 'package:movies/core/theme/app_colors.dart';
-import 'package:movies/core/theme/app_text_styles.dart';
+import 'package:movies/shared/widgets/default_elevated_button.dart';
 
 class UpdateProfileScreen extends StatefulWidget {
-  const UpdateProfileScreen({super.key});
+  final UserProfile profile;
+
+  const UpdateProfileScreen({super.key, required this.profile});
 
   @override
   State<UpdateProfileScreen> createState() => _UpdateProfileScreenState();
 }
 
 class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
-  int _selectedAvatarIndex = 0;
-  final TextEditingController _nameController = TextEditingController(text: 'John Safwat');
-  final TextEditingController _phoneController = TextEditingController(text: '01200000000');
+  final _formKey = GlobalKey<FormState>();
+  late int _selectedAvatarIndex = widget.profile.avatarIndex;
+  late final _nameController = TextEditingController(text: widget.profile.name);
+  late final _phoneController = TextEditingController(
+    text: widget.profile.phone,
+  );
+  bool _saving = false;
 
   @override
   void dispose() {
@@ -24,115 +33,134 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.primary),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'Pick Avatar',
-          style: AppTextStyles.textTheme.titleLarge?.copyWith(
-            color: AppColors.primary,
+  Future<void> _pickAvatar() async {
+    final index = await showModalBottomSheet<int>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: AvatarPicker(
+            selectedIndex: _selectedAvatarIndex,
+            onAvatarSelected: (index) => Navigator.pop(context, index),
           ),
         ),
-        centerTitle: true,
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(vertical: 20),
+    );
+
+    if (mounted && index != null) {
+      setState(() => _selectedAvatarIndex = index);
+    }
+  }
+
+  Future<void> _saveProfile() async {
+    if (_saving || !_formKey.currentState!.validate()) return;
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    FocusScope.of(context).unfocus();
+    setState(() => _saving = true);
+    final profile = UserProfile(
+      name: _nameController.text.trim(),
+      phone: _phoneController.text.trim(),
+      avatarIndex: _selectedAvatarIndex,
+    );
+
+    try {
+      await ProfileRepository().saveProfile(user.uid, profile);
+      if (mounted) Navigator.pop(context, profile);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not update your profile. Try again.'),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
+    final canResetPassword =
+        user?.providerData.any(
+          (provider) => provider.providerId == 'password',
+        ) ??
+        false;
+
+    return PopScope(
+      canPop: !_saving,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Pick Avatar')),
+        body: SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      children: [
+                        Semantics(
+                          label: 'Pick avatar',
+                          button: true,
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: _saving ? null : _pickAvatar,
+                            child: Image.asset(
+                              AppAssets.avatars[_selectedAvatarIndex],
+                              width: 144,
+                              height: 144,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        UpdateProfileFields(
+                          nameController: _nameController,
+                          phoneController: _phoneController,
+                          onResetPassword: canResetPassword && !_saving
+                              ? () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => ForgetPasswordScreen(
+                                      initialEmail: user?.email ?? '',
+                                    ),
+                                  ),
+                                )
+                              : null,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    CircleAvatar(
-                      radius: MediaQuery.sizeOf(context).width * 0.18,
-                      backgroundColor: const Color(0xFFB3E5FC),
-                      backgroundImage: AssetImage(
-                        AppAssets.avatars[_selectedAvatarIndex],
+                    ElevatedButton(
+                      onPressed: null,
+                      style: ElevatedButton.styleFrom(
+                        disabledBackgroundColor: AppColors.red.withValues(
+                          alpha: 0.25,
+                        ),
+                        minimumSize: const Size(0, 48),
                       ),
+                      child: const Text('Delete Account'),
                     ),
-                    const SizedBox(height: 24),
-                    UpdateProfileFields(
-                      nameController: _nameController,
-                      phoneController: _phoneController,
-                      onResetPassword: () {},
-                    ),
-                    const SizedBox(height: 24),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: AvatarPicker(
-                        selectedIndex: _selectedAvatarIndex,
-                        onAvatarSelected: (index) {
-                          setState(() {
-                            _selectedAvatarIndex = index;
-                          });
-                        },
-                      ),
+                    const SizedBox(height: 12),
+                    DefaultElevatedButton(
+                      label: _saving ? 'Saving…' : 'Update Data',
+                      onPressed: _saving ? null : _saveProfile,
                     ),
                   ],
                 ),
               ),
-            ),
-            _buildBottomButtons(context),
-          ],
+            ],
+          ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildBottomButtons(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-      child: Column(
-        children: [
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () {},
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.red,
-                foregroundColor: AppColors.white,
-                fixedSize: Size(0, MediaQuery.sizeOf(context).height * 0.06),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(15),
-                ),
-              ),
-              child: const Text(
-                'Delete Account',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () {},
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.background,
-                fixedSize: Size(0, MediaQuery.sizeOf(context).height * 0.06),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(15),
-                ),
-              ),
-              child: const Text(
-                'Update Data',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

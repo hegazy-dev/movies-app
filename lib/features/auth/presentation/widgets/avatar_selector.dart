@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:movies/core/constants/app_assets.dart';
 
 class AvatarSelector extends StatefulWidget {
-  const AvatarSelector({super.key});
+  final ValueChanged<int> onChanged;
+
+  const AvatarSelector({super.key, required this.onChanged});
 
   @override
   State<AvatarSelector> createState() => _AvatarSelectorState();
@@ -10,11 +12,11 @@ class AvatarSelector extends StatefulWidget {
 
 class _AvatarSelectorState extends State<AvatarSelector> {
   final PageController _pageController = PageController(
-    viewportFraction: 0.30,
-    initialPage: 1,
+    viewportFraction: 0.36,
+    initialPage: AppAssets.defaultAvatarIndex,
   );
 
-  int selectedIndex = 1;
+  int selectedIndex = AppAssets.defaultAvatarIndex;
 
   @override
   void dispose() {
@@ -27,7 +29,7 @@ class _AvatarSelectorState extends State<AvatarSelector> {
     return Column(
       children: [
         SizedBox(
-          height: 140,
+          height: 116,
           child: PageView.builder(
             controller: _pageController,
             itemCount: AppAssets.avatars.length,
@@ -35,6 +37,7 @@ class _AvatarSelectorState extends State<AvatarSelector> {
               setState(() {
                 selectedIndex = index;
               });
+              widget.onChanged(index);
             },
             itemBuilder: (context, index) {
               final bool isSelected = index == selectedIndex;

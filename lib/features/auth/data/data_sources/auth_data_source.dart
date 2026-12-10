@@ -3,13 +3,14 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthDataSource {
   final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
-  final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
+  static final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
+  static bool _googleInitialized = false;
 
   Future<UserCredential> register({
     required String email,
     required String password,
-  }) async {
-    return await _firebaseAuth.createUserWithEmailAndPassword(
+  }) {
+    return _firebaseAuth.createUserWithEmailAndPassword(
       email: email,
       password: password,
     );
@@ -18,27 +19,42 @@ class AuthDataSource {
   Future<UserCredential> login({
     required String email,
     required String password,
-  }) async {
-    return await _firebaseAuth.signInWithEmailAndPassword(
+  }) {
+    return _firebaseAuth.signInWithEmailAndPassword(
       email: email,
       password: password,
     );
   }
 
-  Future<UserCredential> loginWithGoogle() async {
-    await _googleSignIn.initialize(
-      serverClientId:
-          '776946713795-jimn43u6rv9ibn0pi0jvgcpcre2vhjn3.apps.googleusercontent.com',
-    );
+  Future<UserCredential?> loginWithGoogle() async {
+    const clientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
+    if (!_googleInitialized) {
+      await _googleSignIn.initialize(
+        serverClientId: clientId.isEmpty ? null : clientId,
+      );
+      _googleInitialized = true;
+    }
 
-    final GoogleSignInAccount googleUser = await _googleSignIn.authenticate();
+    try {
+      final account = await _googleSignIn.authenticate();
+      final credential = GoogleAuthProvider.credential(
+        idToken: account.authentication.idToken,
+      );
+      return await _firebaseAuth.signInWithCredential(credential);
+    } on GoogleSignInException catch (error) {
+      if (error.code == GoogleSignInExceptionCode.canceled) return null;
+      rethrow;
+    }
+  }
 
-    final GoogleSignInAuthentication googleAuth = googleUser.authentication;
+  Future<void> sendPasswordResetEmail(String email) {
+    return _firebaseAuth.sendPasswordResetEmail(email: email);
+  }
 
-    final AuthCredential credential = GoogleAuthProvider.credential(
-      idToken: googleAuth.idToken,
-    );
-
-    return await _firebaseAuth.signInWithCredential(credential);
+  Future<void> signOut() async {
+    await _firebaseAuth.signOut();
+    if (_googleInitialized) {
+      await _googleSignIn.signOut();
+    }
   }
 }

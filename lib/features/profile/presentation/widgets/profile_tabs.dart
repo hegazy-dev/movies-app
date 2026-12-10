@@ -14,7 +14,6 @@ class ProfileTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20),
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.surface, width: 1)),
       ),
@@ -68,16 +67,12 @@ class _TabItem extends StatelessWidget {
           ),
           child: Column(
             children: [
-              Icon(
-                icon,
-                color: isSelected ? AppColors.primary : AppColors.grey,
-                size: 28,
-              ),
+              Icon(icon, color: AppColors.primary, size: 24),
               const SizedBox(height: 4),
               Text(
                 label,
                 style: TextStyle(
-                  color: isSelected ? AppColors.primary : AppColors.grey,
+                  color: AppColors.white,
                   fontSize: 14,
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
                 ),

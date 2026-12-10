@@ -17,15 +17,4 @@ class HistoryRepository {
   Future<List<MovieModel>> getHistory({required String userId}) {
     return _dataSource.getHistory(userId: userId);
   }
-
-  Future<void> removeFromHistory({
-    required String userId,
-    required int movieId,
-  }) {
-    return _dataSource.removeFromHistory(userId: userId, movieId: movieId);
-  }
-
-  Future<void> clearHistory({required String userId}) {
-    return _dataSource.clearHistory(userId: userId);
-  }
 }

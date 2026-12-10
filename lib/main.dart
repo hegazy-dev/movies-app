@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
@@ -32,7 +33,9 @@ class MoviesApp extends StatelessWidget {
         ForgetPasswordScreen.routeName: (_) => const ForgetPasswordScreen(),
         HomeScreen.routeName: (_) => const HomeScreen(),
       },
-      initialRoute: OnboardingScreen.routeName,
+      initialRoute: FirebaseAuth.instance.currentUser == null
+          ? OnboardingScreen.routeName
+          : HomeScreen.routeName,
     );
   }
 }

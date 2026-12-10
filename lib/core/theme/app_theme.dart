@@ -17,6 +17,9 @@ class AppTheme {
     appBarTheme: AppBarTheme(
       backgroundColor: AppColors.background,
       foregroundColor: AppColors.primary,
+      titleTextStyle: AppTextStyles.textTheme.titleMedium?.copyWith(
+        color: AppColors.primary,
+      ),
       elevation: 0,
       centerTitle: true,
     ),

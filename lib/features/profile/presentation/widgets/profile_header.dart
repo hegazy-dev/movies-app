@@ -23,23 +23,31 @@ class ProfileHeader extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: MediaQuery.sizeOf(context).width * 0.15,
-            backgroundColor: const Color(0xFFB3E5FC),
-            backgroundImage: AssetImage(avatarPath ?? AppAssets.defaultAvatar),
-          ),
-          const SizedBox(width: 12),
           Expanded(
+            flex: 2,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(userName, style: AppTextStyles.textTheme.titleLarge),
+                Image.asset(
+                  avatarPath ?? AppAssets.defaultAvatar,
+                  width: 96,
+                  height: 96,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  userName,
+                  style: AppTextStyles.textTheme.titleMedium,
+                  maxLines: 2,
+                ),
               ],
             ),
           ),
-          _StatItem(count: wishListCount, label: 'Wish List'),
-          const SizedBox(width: 20),
-          _StatItem(count: historyCount, label: 'History'),
+          Expanded(
+            child: _StatItem(count: wishListCount, label: 'Watch List'),
+          ),
+          Expanded(
+            child: _StatItem(count: historyCount, label: 'History'),
+          ),
         ],
       ),
     );

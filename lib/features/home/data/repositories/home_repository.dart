@@ -7,15 +7,15 @@ class HomeRepository {
   HomeRepository({HomeDataSource? dataSource})
     : _dataSource = dataSource ?? HomeDataSource();
 
-  Future<List<MovieModel>> getMovies({int limit = 20, int page = 1}) {
-    return _dataSource.getMovies(limit: limit, page: page);
-  }
-
-  Future<List<MovieModel>> searchMovies({
-    required String query,
+  Future<List<MovieModel>> getMovies({
     int limit = 20,
     int page = 1,
+    String? genre,
   }) {
-    return _dataSource.searchMovies(query: query, limit: limit, page: page);
+    return _dataSource.getMovies(limit: limit, page: page, genre: genre);
+  }
+
+  Future<List<MovieModel>> searchMovies({required String query}) {
+    return _dataSource.getMovies(query: query);
   }
 }

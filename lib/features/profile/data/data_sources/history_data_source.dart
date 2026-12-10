@@ -46,23 +46,4 @@ class HistoryDataSource {
       );
     }).toList();
   }
-
-  Future<void> removeFromHistory({
-    required String userId,
-    required int movieId,
-  }) async {
-    await _historyReference(userId).doc(movieId.toString()).delete();
-  }
-
-  Future<void> clearHistory({required String userId}) async {
-    final snapshot = await _historyReference(userId).get();
-
-    final batch = _firestore.batch();
-
-    for (final doc in snapshot.docs) {
-      batch.delete(doc.reference);
-    }
-
-    await batch.commit();
-  }
 }

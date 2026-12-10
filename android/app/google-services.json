@@ -12,7 +12,12 @@
           "package_name": "com.example.movies"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "776946713795-jimn43u6rv9ibn0pi0jvgcpcre2vhjn3.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyATiJZ9tuybm_wcGZIm3NDqG7rqHm2zF4o"

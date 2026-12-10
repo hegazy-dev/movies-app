@@ -1,49 +1,56 @@
+import 'package:movies/features/home/data/models/movie_model.dart';
+
 class MovieDetailsModel {
-  final int id;
-  final String title;
+  final MovieModel movie;
   final String description;
-  final double rating;
   final int runtime;
-  final int year;
-  final List<String> genres;
-  final String largeCoverImage;
-  final String backgroundImage;
+  final int? likeCount;
   final String? trailerCode;
   final List<String> screenshots;
+  final List<({String name, String character, String image})> cast;
 
   const MovieDetailsModel({
-    required this.id,
-    required this.title,
+    required this.movie,
     required this.description,
-    required this.rating,
     required this.runtime,
-    required this.year,
-    required this.genres,
-    required this.largeCoverImage,
-    required this.backgroundImage,
     required this.screenshots,
+    required this.cast,
+    this.likeCount,
     this.trailerCode,
   });
 
-  factory MovieDetailsModel.fromJson(Map<String, dynamic> json) {
-    final screenshots = [
-      json['large_screenshot_image1'] as String?,
-      json['large_screenshot_image2'] as String?,
-      json['large_screenshot_image3'] as String?,
-    ].whereType<String>().toList();
+  int get id => movie.id;
+  String get title => movie.title;
+  int get year => movie.year;
+  List<String> get genres => movie.genres;
+  String get largeCoverImage => movie.largeCoverImage.isEmpty
+      ? movie.mediumCoverImage
+      : movie.largeCoverImage;
+  double get rating => movie.rating;
+  MovieModel toMovie() => movie;
 
+  factory MovieDetailsModel.fromJson(Map<String, dynamic> json) {
     return MovieDetailsModel(
-      id: json['id'] as int,
-      title: json['title'] as String,
-      description: (json['description_full'] as String?) ?? '',
-      rating: (json['rating'] as num?)?.toDouble() ?? 0.0,
-      runtime: (json['runtime'] as int?) ?? 0,
-      year: (json['year'] as int?) ?? 0,
-      genres: List<String>.from((json['genres'] as List?) ?? []),
-      largeCoverImage: json['large_cover_image'] as String,
-      backgroundImage: json['background_image'] as String,
+      movie: MovieModel.fromJson(json),
+      description: json['description_full'] as String? ?? '',
+      runtime: json['runtime'] as int? ?? 0,
+      likeCount: json['like_count'] as int?,
       trailerCode: json['yt_trailer_code'] as String?,
-      screenshots: screenshots,
+      screenshots: [
+        json['large_screenshot_image1'],
+        json['large_screenshot_image2'],
+        json['large_screenshot_image3'],
+      ].whereType<String>().where((url) => url.isNotEmpty).toList(),
+      cast: [
+        for (final actor
+            in (json['cast'] as List? ?? []).whereType<Map<String, dynamic>>())
+          if (actor['name'] is String)
+            (
+              name: actor['name'] as String,
+              character: actor['character_name'] as String? ?? '',
+              image: actor['url_small_image'] as String? ?? '',
+            ),
+      ],
     );
   }
 }

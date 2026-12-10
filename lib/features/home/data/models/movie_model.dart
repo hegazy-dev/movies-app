@@ -21,11 +21,11 @@ class MovieModel {
     return MovieModel(
       id: json['id'] as int,
       title: json['title'] as String,
-      rating: (json['rating'] as num).toDouble(),
-      mediumCoverImage: json['medium_cover_image'] as String,
-      largeCoverImage: json['large_cover_image'] as String,
-      genres: List<String>.from(json['genres'] as List),
-      year: json['year'] as int,
+      rating: (json['rating'] as num?)?.toDouble() ?? 0,
+      mediumCoverImage: json['medium_cover_image'] as String? ?? '',
+      largeCoverImage: json['large_cover_image'] as String? ?? '',
+      genres: (json['genres'] as List? ?? []).whereType<String>().toList(),
+      year: json['year'] as int? ?? 0,
     );
   }
 }

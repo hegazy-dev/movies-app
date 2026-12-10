@@ -40,15 +40,22 @@ class WatchlistBloc extends Bloc<WatchlistEvent, WatchlistState> {
     AddToWatchlistEvent event,
     Emitter<WatchlistState> emit,
   ) async {
+    if (state.isUpdating) return;
+    emit(state.copyWith(isUpdating: true));
     try {
       await _repository.addToWatchlist(
         userId: event.userId,
         movie: event.movie,
       );
 
-      emit(state.copyWith(isInWatchlist: true));
-    } catch (e) {
-      emit(state.copyWith(moviesState: UiState.error(e.toString())));
+      emit(state.copyWith(isInWatchlist: true, isUpdating: false));
+    } catch (_) {
+      emit(
+        state.copyWith(
+          isUpdating: false,
+          actionError: 'Could not save to your watchlist.',
+        ),
+      );
     }
   }
 
@@ -56,17 +63,22 @@ class WatchlistBloc extends Bloc<WatchlistEvent, WatchlistState> {
     RemoveFromWatchlistEvent event,
     Emitter<WatchlistState> emit,
   ) async {
+    if (state.isUpdating) return;
+    emit(state.copyWith(isUpdating: true));
     try {
       await _repository.removeFromWatchlist(
         userId: event.userId,
         movieId: event.movieId,
       );
 
-      emit(state.copyWith(isInWatchlist: false));
-
-      add(GetWatchlistEvent(userId: event.userId));
-    } catch (e) {
-      emit(state.copyWith(moviesState: UiState.error(e.toString())));
+      emit(state.copyWith(isInWatchlist: false, isUpdating: false));
+    } catch (_) {
+      emit(
+        state.copyWith(
+          isUpdating: false,
+          actionError: 'Could not remove from your watchlist.',
+        ),
+      );
     }
   }
 
@@ -74,15 +86,23 @@ class WatchlistBloc extends Bloc<WatchlistEvent, WatchlistState> {
     CheckWatchlistEvent event,
     Emitter<WatchlistState> emit,
   ) async {
+    if (state.isUpdating) return;
+    emit(state.copyWith(isUpdating: true));
     try {
       final isInWatchlist = await _repository.isInWatchlist(
         userId: event.userId,
         movieId: event.movieId,
       );
 
-      emit(state.copyWith(isInWatchlist: isInWatchlist));
-    } catch (e) {
-      emit(state.copyWith(isInWatchlist: false));
+      emit(state.copyWith(isInWatchlist: isInWatchlist, isUpdating: false));
+    } catch (_) {
+      emit(
+        state.copyWith(
+          isUpdating: false,
+          actionError:
+              'Could not check your watchlist. Tap the bookmark to retry.',
+        ),
+      );
     }
   }
 }

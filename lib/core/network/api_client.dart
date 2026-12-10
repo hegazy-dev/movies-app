@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:movies/core/errors/api_exception.dart';
 import 'package:movies/core/errors/network_exception.dart';
 import 'package:movies/core/errors/server_exception.dart';
 
@@ -18,17 +19,22 @@ class ApiClient {
             ),
           );
 
-  Future<dynamic> get(
+  Future<Map<String, dynamic>> get(
     String endpoint, {
     Map<String, dynamic>? queryParameters,
   }) async {
     try {
-      final response = await _dio.get(
+      final response = await _dio.get<Map<String, dynamic>>(
         endpoint,
         queryParameters: queryParameters,
       );
 
-      return response.data;
+      final body = response.data;
+      final data = body?['data'];
+      if (body?['status'] != 'ok' || data is! Map<String, dynamic>) {
+        throw ApiException('The movie service returned an invalid response.');
+      }
+      return data;
     } on DioException catch (e) {
       if (e.response != null) {
         throw ServerException(e.response!.statusCode ?? 0);

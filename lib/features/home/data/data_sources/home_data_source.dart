@@ -7,41 +7,24 @@ class HomeDataSource {
   HomeDataSource({ApiClient? apiClient})
     : _apiClient = apiClient ?? ApiClient();
 
-  Future<List<MovieModel>> getMovies({int limit = 20, int page = 1}) async {
-    final response = await _apiClient.get(
-      'list_movies.json',
-      queryParameters: {'limit': limit, 'page': page},
-    );
-
-    final moviesJson = response['data']['movies'] as List;
-
-    return moviesJson
-        .map(
-          (movieJson) => MovieModel.fromJson(movieJson as Map<String, dynamic>),
-        )
-        .toList();
-  }
-
-  Future<List<MovieModel>> searchMovies({
-    required String query,
+  Future<List<MovieModel>> getMovies({
     int limit = 20,
     int page = 1,
+    String? genre,
+    String? query,
   }) async {
-    final response = await _apiClient.get(
+    final data = await _apiClient.get(
       'list_movies.json',
-      queryParameters: {'query_term': query, 'limit': limit, 'page': page},
+      queryParameters: {
+        'limit': limit,
+        'page': page,
+        'genre': ?genre,
+        'query_term': ?query,
+      },
     );
-
-    final moviesJson = response['data']['movies'] as List?;
-
-    if (moviesJson == null) {
-      return [];
-    }
-
-    return moviesJson
-        .map(
-          (movieJson) => MovieModel.fromJson(movieJson as Map<String, dynamic>),
-        )
+    final movies = data['movies'] as List? ?? [];
+    return movies
+        .map((movie) => MovieModel.fromJson(movie as Map<String, dynamic>))
         .toList();
   }
 }

@@ -10,6 +10,7 @@ class DefaultTextFormField extends StatefulWidget {
   final String? suffixIconImageName;
   final void Function(String)? onChange;
   final bool isPassword;
+  final TextInputType? keyboardType;
   final String? Function(String?)? validator;
 
   const DefaultTextFormField({
@@ -20,6 +21,7 @@ class DefaultTextFormField extends StatefulWidget {
     this.suffixIconImageName,
     this.onChange,
     this.isPassword = false,
+    this.keyboardType,
     this.validator,
   });
 
@@ -67,6 +69,7 @@ class _DefaultTextFormFieldState extends State<DefaultTextFormField> {
               ),
       ),
       controller: widget.controller,
+      keyboardType: widget.keyboardType,
       onChanged: widget.onChange,
       obscureText: isObscure,
       validator: widget.validator,
